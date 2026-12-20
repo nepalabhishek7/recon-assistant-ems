@@ -1,0 +1,857 @@
+{
+  "accounts": [
+    {
+      "name": "Account A",
+      "folder": "Account A",
+      "output_prefix": "Account A",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "summary_success_values": [
+        "success",
+        "complete"
+      ],
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "reference",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Timeout": [
+              "time out"
+            ],
+            "Failure": [
+              "failed"
+            ]
+          },
+          "default": "Failure"
+        }
+      },
+      "right": {
+        "label": "Their side",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "txn_ref",
+        "amount_col": "txn_amount",
+        "status_col": "state",
+        "status_rules": {
+          "success_values": [
+            "complete"
+          ],
+          "timeout_values": [
+            "pending"
+          ],
+          "failure_values": [
+            "failed"
+          ],
+          "default": "Failure"
+        }
+      }
+    },
+    {
+      "name": "Account B",
+      "folder": "Account B",
+      "output_prefix": "Account B",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0.5,
+      "summary_success_values": [
+        "success",
+        "complete"
+      ],
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 4,
+        "key_col": "match_ref",
+        "amount_col": "Amount",
+        "status_col": "Status",
+        "transforms": [
+          {
+            "action": "extract_after_marker",
+            "source": "Request ID",
+            "target": "match_ref",
+            "marker": "ACCTB-"
+          }
+        ],
+        "filters": [
+          {
+            "action": "equals",
+            "column": "Client",
+            "value": "account b"
+          },
+          {
+            "action": "not_prefix",
+            "column": "Request ID",
+            "prefix": "TEST_"
+          },
+          {
+            "action": "non_empty",
+            "column": "match_ref"
+          }
+        ],
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failure"
+            ],
+            "Processing": [
+              "processing"
+            ]
+          },
+          "default": "Failure"
+        }
+      },
+      "right": {
+        "label": "Their side",
+        "file": "their_report",
+        "header_row": 2,
+        "key_col": "Unique ID",
+        "amount_col": "Txn Amount",
+        "status_col": "Status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "complete"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Processing": [
+              "processing"
+            ]
+          },
+          "default": "Failure"
+        }
+      }
+    },
+    {
+      "name": "Account C",
+      "folder": "Account C",
+      "output_prefix": "Account C",
+      "summary_date_offset_days": 2,
+      "amount_tolerance": 0,
+      "summary_success_values": [
+        "success"
+      ],
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "vendor_ref",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "timeout"
+            ]
+          },
+          "default": "Failure"
+        }
+      },
+      "right": {
+        "label": "Their side",
+        "file": "their_report",
+        "header_row": 3,
+        "key_col": "match_ref",
+        "amount_col": "Settled Amount",
+        "transforms": [
+          {
+            "action": "regex_extract",
+            "source": "Narration",
+            "target": "match_ref",
+            "pattern": "TX-(\\d+)"
+          }
+        ],
+        "filters": [
+          {
+            "action": "equals",
+            "column": "Type",
+            "value": "sale"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Account D",
+      "folder": "Account D",
+      "output_prefix": "Account D",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "summary_success_values": [
+        "ok",
+        "paid"
+      ],
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 3,
+        "key_col": "order_id",
+        "amount_col": "order_amount",
+        "status_col": "result",
+        "status_rules": {
+          "success_values": [
+            "ok"
+          ],
+          "timeout_values": [
+            "timeout"
+          ],
+          "failure_values": [
+            "declined"
+          ],
+          "default": "Failure"
+        }
+      },
+      "right": {
+        "label": "Their side",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "match_ref",
+        "amount_col": "paid_amount",
+        "status_col": "payment_status",
+        "status_rules": {
+          "success_values": [
+            "paid"
+          ],
+          "timeout_values": [
+            "pending"
+          ],
+          "failure_values": [
+            "declined"
+          ],
+          "default": "Failure"
+        },
+        "transforms": [
+          {
+            "action": "split_part",
+            "source": "Reference",
+            "target": "match_ref",
+            "delimiter": "|",
+            "index": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "Card Acquirer",
+      "folder": "Card Acquirer",
+      "output_prefix": "Card Acquirer",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "rrn",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "created_at"
+      },
+      "right": {
+        "label": "Acquirer",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "RRN",
+        "amount_col": "Txn Amount",
+        "status_col": "Response Code",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "00"
+            ],
+            "Failure": [
+              "05",
+              "51"
+            ],
+            "Timeout": [
+              "91"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "Txn Date"
+      }
+    },
+    {
+      "name": "Bank Statement",
+      "folder": "Bank Statement",
+      "output_prefix": "Bank Statement",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "reference",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "value_date"
+      },
+      "right": {
+        "label": "Bank",
+        "file": "their_report",
+        "header_row": 3,
+        "key_col": "match_ref",
+        "amount_col": "Credit",
+        "date_col": "Value Date",
+        "transforms": [
+          {
+            "action": "regex_extract",
+            "source": "Narration",
+            "target": "match_ref",
+            "pattern": "TX-(\\d+)"
+          }
+        ],
+        "filters": [
+          {
+            "action": "equals",
+            "column": "Type",
+            "value": "credit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Wallet Provider",
+      "folder": "Wallet Provider",
+      "output_prefix": "Wallet Provider",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "match_ref",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "created",
+        "transforms": [
+          {
+            "action": "first_non_empty",
+            "sources": [
+              "order_no",
+              "alt_ref"
+            ],
+            "target": "match_ref"
+          }
+        ]
+      },
+      "right": {
+        "label": "Wallet",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "match_ref",
+        "amount_col": "amount",
+        "status_col": "state",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "completed"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "pending"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "txn_time",
+        "transforms": [
+          {
+            "action": "split_part",
+            "source": "wallet_txn",
+            "target": "match_ref",
+            "delimiter": "|",
+            "index": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "Utility Biller",
+      "folder": "Utility Biller",
+      "output_prefix": "Utility Biller",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "match_ref",
+        "amount_col": "Amount",
+        "status_col": "Status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failure"
+            ],
+            "Timeout": [
+              "processing"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "Created",
+        "transforms": [
+          {
+            "action": "extract_after_marker",
+            "source": "Request ID",
+            "target": "match_ref",
+            "marker": "UTL-"
+          }
+        ],
+        "filters": [
+          {
+            "action": "equals",
+            "column": "Client",
+            "value": "utility"
+          },
+          {
+            "action": "not_prefix",
+            "column": "Request ID",
+            "prefix": "TEST_"
+          },
+          {
+            "action": "non_empty",
+            "column": "match_ref"
+          }
+        ]
+      },
+      "right": {
+        "label": "Biller",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "Partner Txn ID",
+        "amount_col": "Bill Amount",
+        "status_col": "Payment Status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "paid"
+            ],
+            "Failure": [
+              "reversed"
+            ],
+            "Timeout": [
+              "pending"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "Paid At"
+      }
+    },
+    {
+      "name": "Telecom Topup",
+      "folder": "Telecom Topup",
+      "output_prefix": "Telecom Topup",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "topup_ref",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "created_at"
+      },
+      "right": {
+        "label": "Telecom",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "TransactionID",
+        "amount_col": "Amount",
+        "date_col": "Date"
+      }
+    },
+    {
+      "name": "Payment Gateway",
+      "folder": "Payment Gateway",
+      "output_prefix": "Payment Gateway",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0.5,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "order_ref",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "created_at",
+        "transforms": [
+          {
+            "action": "strip_prefix",
+            "source": "merchant_order",
+            "target": "order_ref",
+            "prefix": "ORD-"
+          }
+        ]
+      },
+      "right": {
+        "label": "Gateway",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "gateway_ref",
+        "amount_col": "gross_amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "captured"
+            ],
+            "Failure": [
+              "declined"
+            ],
+            "Timeout": [
+              "timeout"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "settled_at"
+      }
+    },
+    {
+      "name": "Insurance Premiums",
+      "folder": "Insurance Premiums",
+      "output_prefix": "Insurance Premiums",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "pay_ref",
+        "amount_col": "premium",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "payment_date",
+        "transforms": [
+          {
+            "action": "digits_only",
+            "source": "policy_payment_ref",
+            "target": "pay_ref"
+          }
+        ]
+      },
+      "right": {
+        "label": "Insurer",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "Payment Ref",
+        "amount_col": "Premium",
+        "status_col": "Status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "Success"
+            ],
+            "Failure": [
+              "Failed"
+            ],
+            "Timeout": [
+              "Pending"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "Paid On"
+      }
+    },
+    {
+      "name": "Marketplace Payouts",
+      "folder": "Marketplace Payouts",
+      "output_prefix": "Marketplace Payouts",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "payout_id",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "created",
+        "filters": [
+          {
+            "action": "not_in",
+            "column": "channel",
+            "values": [
+              "internal"
+            ]
+          }
+        ]
+      },
+      "right": {
+        "label": "Marketplace",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "payout_reference",
+        "amount_col": "amount",
+        "status_col": "result",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "ok"
+            ],
+            "Failure": [
+              "error"
+            ],
+            "Timeout": [
+              "queued"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "date"
+      }
+    },
+    {
+      "name": "Remittance Partner",
+      "folder": "Remittance Partner",
+      "output_prefix": "Remittance Partner",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "remit_no",
+        "amount_col": "send_amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success",
+              "paid"
+            ],
+            "Failure": [
+              "failed",
+              "cancelled"
+            ],
+            "Timeout": [
+              "time out",
+              "in transit"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "sent_at"
+      },
+      "right": {
+        "label": "Remitter",
+        "file": "their_report",
+        "header_row": 2,
+        "key_col": "control_no",
+        "amount_col": "Payout Amount",
+        "status_col": "Status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "PAID"
+            ],
+            "Failure": [
+              "CANCELLED"
+            ],
+            "Timeout": [
+              "IN TRANSIT"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "Payout Date",
+        "transforms": [
+          {
+            "action": "strip_prefix",
+            "source": "Control Number",
+            "target": "control_no",
+            "prefix": "RMT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Subscription Billing",
+      "folder": "Subscription Billing",
+      "output_prefix": "Subscription Billing",
+      "summary_date_offset_days": 1,
+      "amount_tolerance": 0,
+      "left": {
+        "label": "Our side",
+        "file": "our_report",
+        "header_row": 1,
+        "key_col": "inv",
+        "amount_col": "amount",
+        "status_col": "status",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "success"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "time out"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "billed_at",
+        "transforms": [
+          {
+            "action": "strip_prefix",
+            "source": "invoice_ref",
+            "target": "inv",
+            "prefix": "SUB-"
+          },
+          {
+            "action": "strip_suffix",
+            "source": "inv",
+            "suffix": "-01"
+          }
+        ]
+      },
+      "right": {
+        "label": "Billing",
+        "file": "their_report",
+        "header_row": 1,
+        "key_col": "charge_id",
+        "amount_col": "amount",
+        "status_col": "outcome",
+        "status_rules": {
+          "groups": {
+            "Success": [
+              "succeeded"
+            ],
+            "Failure": [
+              "failed"
+            ],
+            "Timeout": [
+              "requires_action"
+            ]
+          },
+          "default": "Failure"
+        },
+        "date_col": "charged_at"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Run output and build artifacts
+results/
+Summary */
+dist/
+.build-exe/
+
+# Never commit real transaction reports
+*.xlsx
+*.xls
+*.csv
+!sample_data/reports/**
+
+# Generated bulk data (python sample_data/generate_bulk_data.py), ~1 GB
+sample_data/bulk_reports/
