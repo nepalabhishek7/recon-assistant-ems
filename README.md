@@ -318,3 +318,9 @@ python -m pytest tests -v
 ## Building a Windows installer
 
 See [BUILDING.md](BUILDING.md).
+
+
+## License
+This project is shared for demonstration purposes only.
+You're welcome to download and run the installer to see it in action.
+The source code may not be copied, modified, or redistributed without my permission.
