@@ -87,10 +87,10 @@ def _side(label, key, amount, status=None, rules=None, date_col=None, header_row
 OUR_RULES = _rules(["success"], ["failed"], ["time out"])
 
 ACCOUNTS = [
-    {   # 12-digit RRNs: we keep leading zeros, the acquirer's export drops them
+    {   # 12-digit references: we keep leading zeros, the acquirer's export drops them
         "name": "Card Acquirer", "partner": "Acquirer", "id_base": 10_000_000, "lists_failures": True,
-        "left": _side("Our side", "rrn", "amount", "status", OUR_RULES, "created_at"),
-        "right": _side("Acquirer", "RRN", "Txn Amount", "Response Code", _rules(["00"], ["05", "51"], ["91"]), "Txn Date"),
+        "left": _side("Our side", "reference", "amount", "status", OUR_RULES, "created_at"),
+        "right": _side("Acquirer", "Reference", "Txn Amount", "Status", _rules(["success"], ["failed", "declined"], ["time out"]), "Txn Date"),
     },
     {   # bank statement: reference buried in a narration, fee lines, two title rows
         "name": "Bank Statement", "partner": "Bank", "id_base": 20_000_000, "lists_failures": False,
@@ -237,7 +237,7 @@ class Truth:
 
 WORD = {
     "Our side": {"S": "success", "F": "failed", "T": "time out"},
-    "Card Acquirer": {"S": "00", "F": "05", "T": "91"},
+    "Card Acquirer": {"S": "success", "F": "failed", "T": "time out"},
     "Wallet Provider": {"S": "COMPLETED", "F": "FAILED", "T": "PENDING"},
     "Utility Biller": {"S": "PAID", "F": "REVERSED", "T": "PENDING"},
     "Utility Biller ours": {"S": "Success", "F": "Failure", "T": "Processing"},
@@ -289,10 +289,10 @@ def build(name, t: Truth, rng, late) -> tuple[pd.DataFrame, pd.DataFrame, list, 
     pre_l, pre_r = [], []
 
     if name == "Card Acquirer":
-        ours = pd.DataFrame({"rrn": np.char.zfill(ref, 12), "terminal": np.char.add("T", (t.ids % 900 + 100).astype(str)),
+        ours = pd.DataFrame({"reference": np.char.zfill(ref, 12), "terminal": np.char.add("T", (t.ids % 900 + 100).astype(str)),
                              "amount": money(t.amount), "created_at": ts, "status": ours_status})
-        theirs = pd.DataFrame({"RRN": tref, "Auth Code": (tid % 1_000_000).astype(str), "Txn Amount": money(tamt),
-                               "Txn Date": tts, "Response Code": words(tst, WORD[name])})
+        theirs = pd.DataFrame({"Reference": tref, "Auth Code": (tid % 1_000_000).astype(str), "Txn Amount": money(tamt),
+                               "Txn Date": tts, "Status": words(tst, WORD[name])})
     elif name == "Bank Statement":
         ours = pd.DataFrame({"reference": ref, "value_date": ts, "amount": money(t.amount), "status": ours_status})
         day = t.day.strftime("%d%m%y")

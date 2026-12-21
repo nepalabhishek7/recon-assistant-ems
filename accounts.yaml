@@ -256,7 +256,7 @@
         "label": "Our side",
         "file": "our_report",
         "header_row": 1,
-        "key_col": "rrn",
+        "key_col": "reference",
         "amount_col": "amount",
         "status_col": "status",
         "status_rules": {
@@ -279,20 +279,20 @@
         "label": "Acquirer",
         "file": "their_report",
         "header_row": 1,
-        "key_col": "RRN",
+        "key_col": "Reference",
         "amount_col": "Txn Amount",
-        "status_col": "Response Code",
+        "status_col": "Status",
         "status_rules": {
           "groups": {
             "Success": [
-              "00"
+              "success"
             ],
             "Failure": [
-              "05",
-              "51"
+              "failed",
+              "declined"
             ],
             "Timeout": [
-              "91"
+              "time out"
             ]
           },
           "default": "Failure"
