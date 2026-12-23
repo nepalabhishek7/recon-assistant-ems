@@ -42,13 +42,13 @@ in plain words.
 
   | Rule | Example |
   |---|---|
-  | `regex_extract` | `POS SETTLEMENT REF TX-12168 VAL …` with `TX-(\d+)` → `12168` |
   | `extract_after_marker` | `REQ-ACCTB-400123` after `ACCTB-` → `400123` |
   | `split_part` | `ORD\|4000123400055132\|WEB`, part 2 → `4000123400055132` |
   | `strip_prefix` / `strip_suffix` | `TX-12000` → `12000` |
-  | `digits_only` | `RRN: 0012-3456` → `00123456` |
+  | `digits_only` | `Ref: 0012-3456` → `00123456` |
   | `replace_text`, `upper`, `clean_spaces` | tidy-up steps |
   | `first_non_empty` | use `alt_ref` where `order_no` is blank |
+  | `regex_extract` | `POS SETTLEMENT REF TX-12168 VAL …` with `TX-(\d+)` → `12168` |
 
   Each rule has a **Try it** box: type a value from the report and see the result
   as you type. **Test matching on real files** runs an account's unsaved rules
